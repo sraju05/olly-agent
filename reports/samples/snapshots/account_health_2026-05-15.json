@@ -1,0 +1,69 @@
+{
+  "report_type": "account_health",
+  "generated_at": "2026-05-15T09:30:00-04:00",
+  "account": { "id": 1000001, "name": "ExampleCorp Prod" },
+  "window": { "label": "last 30m" },
+  "summary": {
+    "status": "degraded",
+    "score": 72,
+    "top_risks": [
+      "checkout-service error rate 6.4% — newly introduced after v1.18.2 deploy 22m ago",
+      "web-frontend LCP SLO breached (88.7% compliance, 0% error budget)",
+      "2 critical CVEs unpatched in production agents"
+    ],
+    "most_urgent_action": "Investigate / roll back checkout-service v1.18.2",
+    "deltas_vs_prior": [
+      { "metric": "p99_ms", "entity": "checkout-service", "current": 1640, "prior": 820, "delta": 820, "unit": "ms" },
+      { "metric": "lcp_ms", "entity": "web-frontend", "current": 3420, "prior": 2100, "delta": 1320, "unit": "ms" }
+    ]
+  },
+  "sections": [
+    {
+      "name": "Entity Inventory",
+      "metrics": [
+        { "entity": "APM", "metric": "reporting_count", "value": 14, "unit": "count", "status": "degraded", "prior_value": 14, "delta": 0, "trend": "stable" },
+        { "entity": "BROWSER", "metric": "reporting_count", "value": 3, "unit": "count", "status": "degraded", "prior_value": 3, "delta": 0, "trend": "stable" },
+        { "entity": "SYNTHETIC", "metric": "reporting_count", "value": 7, "unit": "count", "status": "healthy", "prior_value": 7, "delta": 0, "trend": "stable" },
+        { "entity": "HOST", "metric": "reporting_count", "value": 42, "unit": "count", "status": "degraded", "prior_value": 42, "delta": 0, "trend": "stable" },
+        { "entity": "K8S", "metric": "deployments_count", "value": 12, "unit": "count", "status": "degraded", "prior_value": 12, "delta": 0, "trend": "stable" }
+      ]
+    },
+    {
+      "name": "APM Critical/Degraded",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "error_rate", "value": 6.4, "unit": "%", "status": "critical", "prior_value": 1.31, "delta": 5.09, "trend": "up" },
+        { "entity": "checkout-service", "metric": "p99_ms", "value": 1640, "unit": "ms", "status": "critical", "prior_value": 820, "delta": 820, "trend": "up" },
+        { "entity": "recommendation-service", "metric": "error_rate", "value": 2.1, "unit": "%", "status": "degraded", "prior_value": 1.5, "delta": 0.6, "trend": "stable" },
+        { "entity": "cart-service", "metric": "reporting", "value": 0, "unit": "count", "status": "critical", "prior_value": 1, "delta": -1, "trend": "down" }
+      ]
+    },
+    {
+      "name": "Browser",
+      "metrics": [
+        { "entity": "web-frontend", "metric": "lcp_ms", "value": 3420, "unit": "ms", "status": "degraded", "prior_value": 2100, "delta": 1320, "trend": "up" }
+      ]
+    },
+    {
+      "name": "SLOs",
+      "metrics": [
+        { "entity": "web-frontend - LCP", "metric": "sli_compliance_pct", "value": 88.7, "unit": "%", "status": "critical", "prior_value": null, "delta": null, "trend": "first_run" },
+        { "entity": "checkout-service - Latency P95", "metric": "sli_compliance_pct", "value": 94.1, "unit": "%", "status": "critical", "prior_value": null, "delta": null, "trend": "first_run" },
+        { "entity": "checkout-service - Success", "metric": "sli_compliance_pct", "value": 96.2, "unit": "%", "status": "degraded", "prior_value": null, "delta": null, "trend": "first_run" }
+      ]
+    },
+    {
+      "name": "Vulnerabilities",
+      "metrics": [
+        { "entity": "account", "metric": "critical_count", "value": 2, "unit": "count", "status": "critical", "prior_value": 2, "delta": 0, "trend": "stable" },
+        { "entity": "account", "metric": "high_count", "value": 7, "unit": "count", "status": "degraded", "prior_value": 7, "delta": 0, "trend": "stable" }
+      ]
+    }
+  ],
+  "recommendations": [
+    { "priority": "critical", "text": "Investigate / roll back checkout-service v1.18.2", "next_command": "@observability-agent deployment analysis for checkout-service" },
+    { "priority": "critical", "text": "Restore web-frontend LCP SLO compliance", "next_command": "@observability-agent app report web-frontend" },
+    { "priority": "critical", "text": "Patch log4j-core 2.14 and jackson-databind 2.13 CVEs", "next_command": null },
+    { "priority": "high", "text": "Resolve cart-service no-data condition", "next_command": "@observability-agent app report cart-service" },
+    { "priority": "high", "text": "Add SLOs to the 9 APM apps that don't have any", "next_command": "@observability-agent obs audit <app>" }
+  ]
+}

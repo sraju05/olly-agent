@@ -1,0 +1,84 @@
+{
+  "report_type": "deployment_analysis",
+  "generated_at": "2026-05-15T09:35:00-04:00",
+  "account": { "id": 1000001, "name": "ExampleCorp Prod" },
+  "window": { "label": "pre 30m vs post 22m" },
+  "subject_deploy": {
+    "service": "checkout-service",
+    "version": "v1.18.2",
+    "source": "Harness",
+    "commit": "3a9f1d2",
+    "deployed_at": "2026-05-15T09:08:00-04:00",
+    "description": "Switch order-locking strategy to optimistic concurrency"
+  },
+  "summary": {
+    "status": "critical",
+    "score": 32,
+    "verdict": "rollback_recommended",
+    "top_risks": [
+      "New error class OptimisticLockException — 0 events pre, 812 events post",
+      "P99 latency doubled (820ms → 1640ms)",
+      "checkout-service Latency P95 SLO budget at 8% — breach in <14h at current burn rate"
+    ],
+    "most_urgent_action": "Roll back via Harness pipeline checkout-service-prod",
+    "deltas_vs_prior": [
+      { "metric": "error_rate", "entity": "checkout-service", "current": 6.42, "prior": 1.31, "delta": 5.11, "unit": "%" },
+      { "metric": "p99_ms", "entity": "checkout-service", "current": 1640, "prior": 820, "delta": 820, "unit": "ms" },
+      { "metric": "lcp_ms", "entity": "web-frontend", "current": 3420, "prior": 2100, "delta": 1320, "unit": "ms" }
+    ]
+  },
+  "sections": [
+    {
+      "name": "Pre/Post Comparison",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "error_rate", "value": 6.42, "unit": "%", "status": "critical", "prior_value": 1.31, "delta": 5.11, "trend": "up" },
+        { "entity": "checkout-service", "metric": "avg_response_ms", "value": 512, "unit": "ms", "status": "degraded", "prior_value": 340, "delta": 172, "trend": "up" },
+        { "entity": "checkout-service", "metric": "p95_ms", "value": 1020, "unit": "ms", "status": "critical", "prior_value": 680, "delta": 340, "trend": "up" },
+        { "entity": "checkout-service", "metric": "p99_ms", "value": 1640, "unit": "ms", "status": "critical", "prior_value": 820, "delta": 820, "trend": "up" },
+        { "entity": "checkout-service", "metric": "throughput_rpm", "value": 1420, "unit": "rpm", "status": "healthy", "prior_value": 1395, "delta": 25, "trend": "stable" },
+        { "entity": "checkout-service", "metric": "apdex", "value": 0.78, "unit": "ratio", "status": "degraded", "prior_value": 0.92, "delta": -0.14, "trend": "down" },
+        { "entity": "checkout-service", "metric": "pod_restarts", "value": 3, "unit": "count", "status": "degraded", "prior_value": 0, "delta": 3, "trend": "up" }
+      ]
+    },
+    {
+      "name": "Error Class Diff",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "OptimisticLockException", "value": 812, "unit": "count", "status": "critical", "prior_value": 0, "delta": 812, "trend": "up" },
+        { "entity": "checkout-service", "metric": "SocketTimeoutException", "value": 76, "unit": "count", "status": "degraded", "prior_value": 52, "delta": 24, "trend": "up" }
+      ]
+    },
+    {
+      "name": "Cross-Service Blast Radius",
+      "metrics": [
+        { "entity": "web-frontend", "metric": "lcp_ms", "value": 3420, "unit": "ms", "status": "degraded", "prior_value": 2100, "delta": 1320, "trend": "up" },
+        { "entity": "payment-service", "metric": "p99_ms", "value": 240, "unit": "ms", "status": "healthy", "prior_value": 220, "delta": 20, "trend": "stable" },
+        { "entity": "example-mysql", "metric": "lock_waits_per_min", "value": 48, "unit": "count", "status": "healthy", "prior_value": 240, "delta": -192, "trend": "down" }
+      ]
+    },
+    {
+      "name": "SLO Impact",
+      "metrics": [
+        { "entity": "checkout-service - Success", "metric": "sli_compliance_pct", "value": 96.2, "unit": "%", "status": "degraded", "prior_value": 99.6, "delta": -3.4, "trend": "down" },
+        { "entity": "checkout-service - Latency P95", "metric": "sli_compliance_pct", "value": 94.1, "unit": "%", "status": "critical", "prior_value": 98.2, "delta": -4.1, "trend": "down" },
+        { "entity": "checkout-service - Latency P95", "metric": "error_budget_remaining_pct", "value": 8, "unit": "%", "status": "critical", "prior_value": 100, "delta": -92, "trend": "down" }
+      ]
+    }
+  ],
+  "rollback_assessment": {
+    "defect_contained": true,
+    "rollback_artifact_available": true,
+    "db_migrations_to_undo": false,
+    "feature_flag_present": false,
+    "time_since_deploy_minutes": 22,
+    "rollback_risk": "low",
+    "recommendation": "rollback_recommended"
+  },
+  "recommendations": [
+    { "priority": "critical", "text": "Roll back checkout-service to v1.18.1 immediately via Harness checkout-service-prod pipeline", "next_command": "@observability-agent app report checkout-service" },
+    { "priority": "critical", "text": "Pause deploy pipeline for checkout-service until v1.18.3 (with retry logic) is built and tested", "next_command": null },
+    { "priority": "high", "text": "Add @Retryable on OptimisticLockException to OrderService.submit and OrderService.finalize", "next_command": null },
+    { "priority": "high", "text": "Add concurrent-update integration test", "next_command": null },
+    { "priority": "medium", "text": "Investigate web-frontend LCP regression independently after rollback", "next_command": "@observability-agent app report web-frontend" },
+    { "priority": "medium", "text": "Add Database Monitoring on example-mysql for future deploy gating", "next_command": null }
+  ]
+}

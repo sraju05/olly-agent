@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# Secrets & local config
+.env
+.env.*
+.claude/settings.local.json
+.mcp.json
+
+# Real generated reports — only samples/ is committed
+reports/*.md
+reports/*.json
+reports/snapshots/
+reports/old codereports/
+!reports/samples/
+!reports/samples/**

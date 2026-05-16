@@ -1,0 +1,84 @@
+{
+  "report_type": "app_report",
+  "generated_at": "2026-05-15T09:32:00-04:00",
+  "account": { "id": 1000001, "name": "ExampleCorp Prod" },
+  "window": { "label": "last 30m" },
+  "entity": {
+    "name": "checkout-service",
+    "guid": "MTAwMDAwMXxBUE18QVBQTElDQVRJT058MTExMTExMTE",
+    "language": "java",
+    "agent_version": "9.2.0",
+    "k8s": {
+      "cluster": "example-prod-cluster",
+      "namespace": "webstore-prod",
+      "deployment": "checkout-service-deploy"
+    }
+  },
+  "summary": {
+    "status": "degraded",
+    "score": 68,
+    "top_risks": [
+      "Error rate 6.42% — new OptimisticLockException, deploy-correlated to v1.18.2 at 09:08",
+      "P99 doubled from 820ms to 1640ms",
+      "checkout-service Success SLO 76% of error budget consumed in 22 minutes"
+    ],
+    "most_urgent_action": "Roll back v1.18.2 OR ship v1.18.3 with @Retryable on OptimisticLockException",
+    "deltas_vs_prior": [
+      { "metric": "error_rate", "entity": "checkout-service", "current": 6.42, "prior": 1.31, "delta": 5.11, "unit": "%" },
+      { "metric": "avg_response_ms", "entity": "checkout-service", "current": 512, "prior": 340, "delta": 172, "unit": "ms" },
+      { "metric": "p99_ms", "entity": "checkout-service", "current": 1640, "prior": 820, "delta": 820, "unit": "ms" },
+      { "metric": "apdex", "entity": "checkout-service", "current": 0.78, "prior": 0.92, "delta": -0.14, "unit": "ratio" }
+    ]
+  },
+  "sections": [
+    {
+      "name": "APM Golden Signals",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "error_rate", "value": 6.42, "unit": "%", "status": "critical", "prior_value": 1.31, "delta": 5.11, "trend": "up" },
+        { "entity": "checkout-service", "metric": "avg_response_ms", "value": 512, "unit": "ms", "status": "degraded", "prior_value": 340, "delta": 172, "trend": "up" },
+        { "entity": "checkout-service", "metric": "throughput_rpm", "value": 1420, "unit": "rpm", "status": "healthy", "prior_value": 1395, "delta": 25, "trend": "stable" },
+        { "entity": "checkout-service", "metric": "apdex", "value": 0.78, "unit": "ratio", "status": "degraded", "prior_value": 0.92, "delta": -0.14, "trend": "down" }
+      ]
+    },
+    {
+      "name": "Errors",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "OptimisticLockException", "value": 812, "unit": "count", "status": "critical", "prior_value": 0, "delta": 812, "trend": "up" },
+        { "entity": "checkout-service", "metric": "SocketTimeoutException", "value": 76, "unit": "count", "status": "degraded", "prior_value": 52, "delta": 24, "trend": "up" }
+      ]
+    },
+    {
+      "name": "Percentiles",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "p50_ms", "value": 205, "unit": "ms", "status": "healthy", "prior_value": 195, "delta": 10, "trend": "stable" },
+        { "entity": "checkout-service", "metric": "p95_ms", "value": 1020, "unit": "ms", "status": "critical", "prior_value": 680, "delta": 340, "trend": "up" },
+        { "entity": "checkout-service", "metric": "p99_ms", "value": 1640, "unit": "ms", "status": "critical", "prior_value": 820, "delta": 820, "trend": "up" },
+        { "entity": "checkout-service", "metric": "p99_p50_ratio", "value": 8.0, "unit": "ratio", "status": "degraded", "prior_value": 4.2, "delta": 3.8, "trend": "up" }
+      ]
+    },
+    {
+      "name": "SLOs",
+      "metrics": [
+        { "entity": "checkout-service - Success", "metric": "sli_compliance_pct", "value": 96.2, "unit": "%", "status": "degraded", "prior_value": 99.6, "delta": -3.4, "trend": "down" },
+        { "entity": "checkout-service - Success", "metric": "error_budget_remaining_pct", "value": 24, "unit": "%", "status": "degraded", "prior_value": 100, "delta": -76, "trend": "down" },
+        { "entity": "checkout-service - Latency P95", "metric": "sli_compliance_pct", "value": 94.1, "unit": "%", "status": "critical", "prior_value": 98.2, "delta": -4.1, "trend": "down" },
+        { "entity": "checkout-service - Latency P95", "metric": "error_budget_remaining_pct", "value": 8, "unit": "%", "status": "critical", "prior_value": 100, "delta": -92, "trend": "down" }
+      ]
+    },
+    {
+      "name": "Kubernetes",
+      "metrics": [
+        { "entity": "checkout-service", "metric": "cpu_used_cores", "value": 0.42, "unit": "cores", "status": "healthy", "prior_value": 0.38, "delta": 0.04, "trend": "stable" },
+        { "entity": "checkout-service", "metric": "memory_used_mb", "value": 1400, "unit": "MB", "status": "healthy", "prior_value": 1270, "delta": 130, "trend": "up" },
+        { "entity": "checkout-service", "metric": "pod_restarts_30m", "value": 3, "unit": "count", "status": "degraded", "prior_value": 0, "delta": 3, "trend": "up" }
+      ]
+    }
+  ],
+  "recommendations": [
+    { "priority": "critical", "text": "Roll back checkout-service to v1.18.1 via Harness pipeline checkout-service-prod", "next_command": null },
+    { "priority": "critical", "text": "Hotfix v1.18.3 — wrap optimistic-lock entry point in @Retryable with 3 attempts + 50ms exponential backoff", "next_command": null },
+    { "priority": "high", "text": "Add concurrent-update integration test (two threads update same Order)", "next_command": null },
+    { "priority": "high", "text": "Tune K8s readiness probe — raise timeout from 5s to 10s", "next_command": null },
+    { "priority": "medium", "text": "Compare next run after rollback to confirm fix", "next_command": "@observability-agent diff app_report checkout-service" }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "report_type": "golden_signals",
+  "generated_at": "2026-05-15T09:38:00-04:00",
+  "account": { "id": 1000001, "name": "ExampleCorp Prod" },
+  "window": { "label": "last 30m" },
+  "summary": {
+    "status": "degraded",
+    "score": 74,
+    "top_risks": [
+      "checkout-service error rate 6.42%, deploy-correlated",
+      "web-frontend LCP regressed 2100ms → 3420ms",
+      "cart-service stale (no data > 5m)"
+    ],
+    "most_urgent_action": "Investigate / roll back checkout-service v1.18.2",
+    "deltas_vs_prior": [
+      { "metric": "error_rate", "entity": "checkout-service", "current": 6.42, "prior": 1.31, "delta": 5.11, "unit": "%" },
+      { "metric": "lcp_ms", "entity": "web-frontend", "current": 3420, "prior": 2100, "delta": 1320, "unit": "ms" },
+      { "metric": "cpu_pct", "entity": "host-prod-04", "current": 88, "prior": 76, "delta": 12, "unit": "%" }
+    ]
+  },
+  "sections": [
+    {
+      "name": "APM",
+      "metrics": [
+        { "entity": "web-api-gateway", "metric": "error_rate", "value": 0.18, "unit": "%", "status": "healthy", "prior_value": 0.16, "delta": 0.02, "trend": "stable" },
+        { "entity": "product-catalog", "metric": "error_rate", "value": 0.42, "unit": "%", "status": "healthy", "prior_value": 0.52, "delta": -0.10, "trend": "stable" },
+        { "entity": "checkout-service", "metric": "error_rate", "value": 6.42, "unit": "%", "status": "critical", "prior_value": 1.31, "delta": 5.11, "trend": "up" },
+        { "entity": "checkout-service", "metric": "p99_ms", "value": 1640, "unit": "ms", "status": "critical", "prior_value": 820, "delta": 820, "trend": "up" },
+        { "entity": "recommendation-service", "metric": "error_rate", "value": 2.1, "unit": "%", "status": "degraded", "prior_value": 1.5, "delta": 0.6, "trend": "stable" },
+        { "entity": "cart-service", "metric": "reporting", "value": 0, "unit": "count", "status": "critical", "prior_value": 1, "delta": -1, "trend": "down" }
+      ]
+    },
+    {
+      "name": "Browser",
+      "metrics": [
+        { "entity": "web-frontend", "metric": "lcp_ms", "value": 3420, "unit": "ms", "status": "degraded", "prior_value": 2100, "delta": 1320, "trend": "up" },
+        { "entity": "web-frontend", "metric": "inp_ms", "value": 240, "unit": "ms", "status": "degraded", "prior_value": 170, "delta": 70, "trend": "up" },
+        { "entity": "customer-portal", "metric": "lcp_ms", "value": 2180, "unit": "ms", "status": "healthy", "prior_value": 2150, "delta": 30, "trend": "stable" },
+        { "entity": "admin-portal", "metric": "lcp_ms", "value": 1920, "unit": "ms", "status": "healthy", "prior_value": 1960, "delta": -40, "trend": "stable" }
+      ]
+    },
+    {
+      "name": "Synthetics",
+      "metrics": [
+        { "entity": "homepage-availability", "metric": "success_rate_pct", "value": 100, "unit": "%", "status": "healthy", "prior_value": 100, "delta": 0, "trend": "stable" },
+        { "entity": "checkout-flow", "metric": "success_rate_pct", "value": 100, "unit": "%", "status": "healthy", "prior_value": 100, "delta": 0, "trend": "stable" }
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "metrics": [
+        { "entity": "host-prod-04", "metric": "cpu_pct", "value": 88, "unit": "%", "status": "degraded", "prior_value": 76, "delta": 12, "trend": "up" },
+        { "entity": "host-prod-11", "metric": "cpu_pct", "value": 81, "unit": "%", "status": "degraded", "prior_value": 73, "delta": 8, "trend": "up" },
+        { "entity": "host-prod-09", "metric": "disk_pct", "value": 81, "unit": "%", "status": "degraded", "prior_value": 79, "delta": 2, "trend": "stable" }
+      ]
+    },
+    {
+      "name": "Kubernetes",
+      "metrics": [
+        { "entity": "recommendation-service", "metric": "pods_available", "value": 3, "unit": "count", "status": "degraded", "prior_value": 5, "delta": -2, "trend": "down" },
+        { "entity": "checkout-service", "metric": "pod_restarts_30m", "value": 3, "unit": "count", "status": "degraded", "prior_value": 0, "delta": 3, "trend": "up" }
+      ]
+    },
+    {
+      "name": "Mobile",
+      "metrics": [
+        { "entity": "ExampleCorp iOS", "metric": "crash_rate_pct", "value": 0.04, "unit": "%", "status": "healthy", "prior_value": 0.05, "delta": -0.01, "trend": "stable" },
+        { "entity": "ExampleCorp Android", "metric": "crash_rate_pct", "value": 0.06, "unit": "%", "status": "healthy", "prior_value": 0.05, "delta": 0.01, "trend": "stable" }
+      ]
+    },
+    {
+      "name": "SLOs",
+      "metrics": [
+        { "entity": "web-frontend - LCP", "metric": "sli_compliance_pct", "value": 88.7, "unit": "%", "status": "critical", "prior_value": null, "delta": null, "trend": "first_run" },
+        { "entity": "checkout-service - Latency P95", "metric": "sli_compliance_pct", "value": 94.1, "unit": "%", "status": "critical", "prior_value": null, "delta": null, "trend": "first_run" }
+      ]
+    },
+    {
+      "name": "Vulnerabilities",
+      "metrics": [
+        { "entity": "account", "metric": "critical_count", "value": 2, "unit": "count", "status": "critical", "prior_value": 2, "delta": 0, "trend": "stable" }
+      ]
+    }
+  ],
+  "recommendations": [
+    { "priority": "critical", "text": "Investigate / roll back checkout-service v1.18.2", "next_command": "@observability-agent deployment analysis for checkout-service" },
+    { "priority": "critical", "text": "Address web-frontend LCP regression", "next_command": "@observability-agent app report web-frontend" },
+    { "priority": "critical", "text": "Restore cart-service reporting", "next_command": "@observability-agent app report cart-service" },
+    { "priority": "critical", "text": "Patch 2 critical CVEs", "next_command": null },
+    { "priority": "high", "text": "Investigate host-prod-04 CPU saturation", "next_command": null },
+    { "priority": "high", "text": "Restore recommendation-service to 5/5 pods", "next_command": null }
+  ]
+}
